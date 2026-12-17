@@ -181,6 +181,59 @@ textarea {
       margin-bottom: 10px;
       opacity: .95;
     }
+
+    
+/* 規約・同意確認 */
+.reservation-consent {
+  margin-top: 28px;
+  padding: 20px 18px;
+  background: #faf7f3;
+  border: 1px solid rgba(47,42,38,.12);
+  border-radius: 16px;
+  text-align: left;
+}
+
+.reservation-consent h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: normal;
+}
+
+.policy-links {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.policy-links li {
+  margin: 10px 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.policy-links a {
+  color: #2f2a26;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 20px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+  cursor: pointer;
+}
+
+.consent-label input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+  accent-color: #2f2a26;
+}
+
   </style>
 </head>
 
@@ -278,13 +331,67 @@ textarea {
         <label>備考</label>
         <textarea id="note" placeholder="連絡事項があればご記入ください"></textarea>
 
-        <div class="note">
-          送信後、ご入力いただいたメールアドレス宛に受付完了メールをお送りします。
-        </div>
+        
+<div class="note">
+  送信後、ご入力いただいたメールアドレス宛に
+  受付完了メールをお送りします。
+</div>
 
-        <button id="submitButton" class="button" type="submit">
-          予約する
-        </button>
+<!-- 規約・個人情報の取扱い -->
+<section class="reservation-consent">
+  <h3>規約・個人情報の取扱い</h3>
+
+  <ul class="policy-links">
+    <li>
+      <a
+        href="https://app.notion.com/p/4392665c0f6b80acadadc39b64403c7a?source=copy_link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        しゅわっとみーる 予約・利用規約
+      </a>
+    </li>
+
+    <li>
+      <a
+        href="https://app.notion.com/p/2f22665c0f6b8042bb53ef395a518ee8?source=copy_link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        しゅわっとみーる キャンセルポリシー
+      </a>
+    </li>
+
+    <li>
+      <a
+        href="https://app.notion.com/p/4392665c0f6b801fb2b5eb3ccf992dec?source=copy_link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        しゅわっとみーる プライバシーポリシー
+      </a>
+    </li>
+  </ul>
+
+  <label class="consent-label">
+    <input
+      type="checkbox"
+      id="reservationConsent"
+      name="reservationConsent"
+      value="true"
+      required
+    >
+    <span>
+      上記3つの内容を確認し、
+      すべてに同意します。
+    </span>
+  </label>
+</section>
+
+<button id="submitButton" class="button" type="submit">
+  予約する
+</button>
+
       </form>
 
       <div id="completeArea"></div>
@@ -945,6 +1052,21 @@ start();
 
     async function submitReservation(e) {
       e.preventDefault();
+      
+const reservationConsent =
+  document.getElementById(
+    "reservationConsent"
+  ).checked;
+
+if (!reservationConsent) {
+  alert(
+    "予約・利用規約、キャンセルポリシー、" +
+    "プライバシーポリシーをご確認のうえ、" +
+    "同意してください。"
+  );
+  return;
+}
+
 
       const programInput =
         document.querySelector('input[name="program"]:checked');
@@ -1003,7 +1125,8 @@ start();
       try {
         const payload = new URLSearchParams({
           action: "submitReservation",
-          source: source,
+source: source,
+reservationConsent: String(reservationConsent),
           eventDate: eventDateEl.value,
 serviceId: programInput.dataset.serviceId || "",
 program: programInput.value,
